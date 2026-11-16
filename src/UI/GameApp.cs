@@ -11,8 +11,6 @@ public class GameApp
 {
    private readonly int canvasWidth;
    private readonly int canvasHeight;
-   private readonly int maxHealth;
-   private readonly int healthBarWidth;
 
    private GameLogic gameLogic;
    private GameLogic lastDisplayedGameLogic;
@@ -21,17 +19,13 @@ public class GameApp
    private Stopwatch timer;
    private int frameCount;
    private long startElapsedMilliseconds;
-   private int health;
-   private long lastHealthDecreaseMilliseconds;
    private bool renderGame;
    private bool updateDisplay;
 
-   public GameApp(int canvasWidth, int canvasHeight, int maxHealth, int healthBarWidth)
+   public GameApp(int canvasWidth, int canvasHeight)
    {
       this.canvasWidth = canvasWidth;
       this.canvasHeight = canvasHeight;
-      this.maxHealth = maxHealth;
-      this.healthBarWidth = healthBarWidth;
 
       gameLogic = new GameLogic(canvasWidth, canvasHeight);
       lastDisplayedGameLogic = gameLogic;
@@ -55,8 +49,6 @@ public class GameApp
       timer = Stopwatch.StartNew();
       frameCount = 0;
       startElapsedMilliseconds = 0;
-      health = maxHealth;
-      lastHealthDecreaseMilliseconds = 0;
       renderGame = true;
       updateDisplay = true;
    }
@@ -77,13 +69,6 @@ public class GameApp
             UpdateFpsDisplay(layout, elapsedMilliseconds);
          }
 
-         long timeSinceLastHealthUpdate = elapsedMilliseconds - lastHealthDecreaseMilliseconds;
-
-         if (timeSinceLastHealthUpdate >= 3000)
-         {
-            UpdateHealth();
-         }
-
          if (renderGame)
          {
             RenderGameFrame(layout);
@@ -102,17 +87,10 @@ public class GameApp
    private void UpdateFpsDisplay(Layout layout, long elapsedMilliseconds)
    {
       int fps = (int)Math.Round(frameCount / (elapsedMilliseconds / 1000.0));
-      string healthBar = ConsoleUtils.BuildHealthBarMarkup(health, maxHealth, healthBarWidth);
-      layout["Top"].Update(Align.Center(new Markup($"{healthBar} [grey]|[/] {fps} FPS")));
+      layout["Top"].Update(Align.Center(new Markup($"[grey]|[/] {fps} FPS")));
       frameCount = 0;
       startElapsedMilliseconds = elapsedMilliseconds;
       updateDisplay = true;
-   }
-
-   private void UpdateHealth()
-   {
-      health = Math.Max(0, health - 1);
-      lastHealthDecreaseMilliseconds = timer.ElapsedMilliseconds;
    }
 
    private void RenderGameFrame(Layout layout)

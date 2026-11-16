@@ -36,14 +36,20 @@ public class GameRenderer
 
    public ImmutableDictionary<System.Drawing.Point, Color> Render(GameLogic previousGameLogic, GameLogic currentGameLogic)
    {
-      ImmutableHashSet<Point> newSheepPositions = currentGameLogic.SheepPositions.Except(previousGameLogic.SheepPositions);
+      ImmutableHashSet<Point> currentSheepPositions = currentGameLogic.SheepEntities
+         .Select(sheep => sheep.Position)
+         .ToImmutableHashSet();
+      ImmutableHashSet<Point> previousSheepPositions = previousGameLogic.SheepEntities
+         .Select(sheep => sheep.Position)
+         .ToImmutableHashSet();
+      ImmutableHashSet<Point> newSheepPositions = currentSheepPositions.Except(previousSheepPositions);
       ImmutableHashSet<Point> newGrassPositions = currentGameLogic.GrassPositions.Except(previousGameLogic.GrassPositions);
 
-      newGrassPositions = newGrassPositions.Except(currentGameLogic.SheepPositions);
+      newGrassPositions = newGrassPositions.Except(currentSheepPositions);
 
       if (!newSheepPositions.IsEmpty || !newGrassPositions.IsEmpty)
       {
-         ImmutableHashSet<Point> oldSheepPositions = previousGameLogic.SheepPositions.Except(currentGameLogic.SheepPositions);
+         ImmutableHashSet<Point> oldSheepPositions = previousSheepPositions.Except(currentSheepPositions);
 
          foreach (Point oldSheepPosition in oldSheepPositions)
          {

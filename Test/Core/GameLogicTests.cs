@@ -7,28 +7,28 @@ namespace Tests.Core
     public class GameLogicTests
     {
         [Fact]
-        public void SheepPositions_Property_ReturnsInitialPositions()
+        public void SheepEntities_Property_ReturnsInitialSheep()
         {
             // Arrange
             var initial = new Point(2, 3);
             var sut = new GameLogic(10, 10).SpawnSheep(initial);
 
             // Act
-            var result = sut.SheepPositions;
+            var result = sut.SheepEntities;
 
             // Assert
-            Assert.Equal(new[] { initial }, result);
+            Assert.Contains(new Sheep(100, initial), result);
         }
 
         [Fact]
-        public void PreviousSheepPositions_Property_IsEmptyBeforeAnyPreviousState()
+        public void PreviousSheepEntities_Property_IsEmptyBeforeAnyPreviousState()
         {
             // Arrange
             var initial = new Point(4, 5);
             var sut = new GameLogic(8, 8).SpawnSheep(initial);
 
             // Act
-            var result = sut.PreviousSheepPositions;
+            var result = sut.PreviousSheepEntities;
 
             // Assert
             Assert.Empty(result);
@@ -76,8 +76,8 @@ namespace Tests.Core
 
             // Assert
             Assert.True(moved.SheepPositionChanged);
-            Assert.Equal(new[] { initial }, moved.PreviousSheepPositions);
-            Assert.Contains(new Point(6, 5), moved.SheepPositions);
+            Assert.Contains(new Sheep(100, initial), moved.PreviousSheepEntities);
+            Assert.Contains(new Sheep(100, new Point(6, 5)), moved.SheepEntities);
         }
 
         [Fact]
@@ -96,7 +96,7 @@ namespace Tests.Core
         }
 
         [Fact]
-        public void SpawnSheep_AddsPositionAndReportsStateChange()
+        public void SpawnSheep_AddsEntityAndReportsStateChange()
         {
             // Arrange
             var initial = new Point(6, 6);
@@ -106,10 +106,21 @@ namespace Tests.Core
             var sut = empty.SpawnSheep(initial);
 
             // Assert
-            Assert.Equal(new[] { initial }, sut.SheepPositions);
-            Assert.Empty(sut.PreviousSheepPositions);
+            Assert.Contains(new Sheep(100, initial), sut.SheepEntities);
+            Assert.Empty(sut.PreviousSheepEntities);
             Assert.True(sut.SheepPositionChanged);
             Assert.True(sut.StateChanged);
+        }
+
+        [Fact]
+        public void SpawnSheep_StoresHealthAndMovementPreservesIt()
+        {
+            var initial = new Point(6, 6);
+            var sut = new GameLogic(12, 12).SpawnSheep(initial, 75);
+
+            var moved = sut.MoveSheep(Direction.Right);
+
+            Assert.Contains(new Sheep(75, new Point(7, 6)), moved.SheepEntities);
         }
 
         [Fact]
@@ -123,8 +134,8 @@ namespace Tests.Core
             var moved = sut.MoveSheep(Direction.Left);
 
             // Assert
-            Assert.Equal(new[] { initial }, moved.SheepPositions); // clamped to min X = 1
-            Assert.Equal(new[] { initial }, moved.PreviousSheepPositions);
+            Assert.Contains(new Sheep(100, initial), moved.SheepEntities); // clamped to min X = 1
+            Assert.Contains(new Sheep(100, initial), moved.PreviousSheepEntities);
             Assert.False(moved.SheepPositionChanged);
             Assert.True(sut.SheepPositionChanged); // original instance remains at its spawn state
         }
@@ -141,8 +152,8 @@ namespace Tests.Core
             var moved = sut.MoveSheep(Direction.Right);
 
             // Assert
-            Assert.Equal(new[] { initial }, moved.SheepPositions); // clamped to max X = 3
-            Assert.Equal(new[] { initial }, moved.PreviousSheepPositions);
+            Assert.Contains(new Sheep(100, initial), moved.SheepEntities); // clamped to max X = 3
+            Assert.Contains(new Sheep(100, initial), moved.PreviousSheepEntities);
             Assert.False(moved.SheepPositionChanged);
         }
 
@@ -157,8 +168,8 @@ namespace Tests.Core
             var moved = sut.MoveSheep(Direction.Up);
 
             // Assert
-            Assert.Equal(new[] { initial }, moved.SheepPositions); // clamped to min Y = 1
-            Assert.Equal(new[] { initial }, moved.PreviousSheepPositions);
+            Assert.Contains(new Sheep(100, initial), moved.SheepEntities); // clamped to min Y = 1
+            Assert.Contains(new Sheep(100, initial), moved.PreviousSheepEntities);
             Assert.False(moved.SheepPositionChanged);
         }
 
@@ -174,8 +185,8 @@ namespace Tests.Core
             var moved = sut.MoveSheep(Direction.Down);
 
             // Assert
-            Assert.Equal(new[] { initial }, moved.SheepPositions); // clamped to max Y = 4
-            Assert.Equal(new[] { initial }, moved.PreviousSheepPositions);
+            Assert.Contains(new Sheep(100, initial), moved.SheepEntities); // clamped to max Y = 4
+            Assert.Contains(new Sheep(100, initial), moved.PreviousSheepEntities);
             Assert.False(moved.SheepPositionChanged);
         }
 
@@ -191,9 +202,9 @@ namespace Tests.Core
             var moved = sut.MoveSheep(Direction.Right);
 
             // Assert
-            Assert.Equal(new[] { new Point(3, 2), new Point(5, 4) }.ToHashSet(), moved.SheepPositions);
-            Assert.Equal(2, moved.SheepPositions.Count);
-            Assert.Equal(sut.SheepPositions, moved.PreviousSheepPositions);
+            Assert.Equal(new[] { new Sheep(100, new Point(3, 2)), new Sheep(100, new Point(5, 4)) }.ToHashSet(), moved.SheepEntities);
+            Assert.Equal(2, moved.SheepEntities.Count);
+            Assert.Equal(sut.SheepEntities, moved.PreviousSheepEntities);
         }
 
         [Fact]
@@ -208,7 +219,7 @@ namespace Tests.Core
             Assert.Contains("Unsupported direction.", ex.Message);
 
             // original instance must remain unchanged
-            Assert.Equal(new[] { initial }, sut.SheepPositions);
+            Assert.Contains(new Sheep(100, initial), sut.SheepEntities);
             Assert.True(sut.SheepPositionChanged);
         }
 

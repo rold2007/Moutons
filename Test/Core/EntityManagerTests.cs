@@ -7,19 +7,28 @@ namespace Tests.Core;
 public class EntityManagerTests
 {
     [Fact]
-    public void Constructor_StoresSheepAndGrassPositions()
+    public void Constructor_StoresSheepEntitiesAndGrassPositions()
     {
-        // Arrange
-        Point sheep = new Point(2, 3);
+        Sheep sheep = new Sheep(100, new Point(2, 3));
         Point grass = new Point(4, 5);
-        var sheepPositions = System.Collections.Immutable.ImmutableHashSet.Create(sheep);
+        var sheepEntities = System.Collections.Immutable.ImmutableHashSet.Create(sheep);
         var grassPositions = System.Collections.Immutable.ImmutableHashSet.Create(grass);
 
-        // Act
-        EntityManager manager = new EntityManager(sheepPositions, grassPositions);
+        EntityManager manager = new EntityManager(sheepEntities, grassPositions);
 
-        // Assert
-        Assert.Equal(sheepPositions, manager.SheepPositions);
+        Assert.Equal(sheepEntities, manager.SheepEntities);
         Assert.Equal(grassPositions, manager.GrassPositions);
+    }
+
+    [Fact]
+    public void Constructor_StoresSheepEntities()
+    {
+        Sheep sheep = new Sheep(75, new Point(2, 3));
+        var sheepEntities = System.Collections.Immutable.ImmutableHashSet.Create(sheep);
+        var grassPositions = System.Collections.Immutable.ImmutableHashSet<Point>.Empty;
+
+        EntityManager manager = new EntityManager(sheepEntities, grassPositions);
+
+        Assert.Equal(sheepEntities, manager.SheepEntities);
     }
 }

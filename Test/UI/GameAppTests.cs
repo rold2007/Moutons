@@ -8,7 +8,7 @@ namespace Tests.UI
         public void Constructor_ValidParameters_CreatesInstance()
         {
             // Arrange & Act
-            var app = new Moutons.UI.GameApp(10, 8, 5, 3);
+            var app = new Moutons.UI.GameApp(10, 8);
 
             // Assert
             Assert.NotNull(app);
