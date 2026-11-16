@@ -9,7 +9,7 @@
 
 *Moutons* is a strategy game about managing and protecting a flock of sheep. The player guides the flock through changing conditions, finds pasture, and keeps sheep safe from predators and environmental hazards.
 
-* A 2D, console-based, strategy game in which the player issues indirect commands to the shepherd/sheeps/sheepdog such as `Flock`, `Flee`, `Protect`, and `Search Pasture`.
+* A 2D, console-based, strategy game in which the player issues indirect commands to the shepherd/sheeps/sheepdog such as `Flock`, `Flee`, `Protect`, and `Wander`.
 
 ### 1.1 Core Pillars
 
@@ -36,7 +36,7 @@ A console application using Spectre.Console, with an ASCII-art or text-grid map.
 * **Flock:** Gather sheep together for protection or efficiency.
 * **Flee:** Evacuate the flock from a threat zone.
 * **Protect:** Take a defensive action against a threat such as a wolf or fox.
-* **Search Pasture:** Locate grazing areas or resources.
+* **Wander:** Makes the sheep search for new pastures and the shepherd move around and repair broken fences.
 
 ### 3.2 Sheep Behavior and Flock Management
 
