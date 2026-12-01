@@ -17,15 +17,9 @@ public class GameLogic
    private readonly int worldHeight;
 
    private EntityManager CurrentState { get; }
-   // TODO The code already handles the previous displayed game logic, this previous states looks like another layer which complicates things.
-   private EntityManager PreviousState { get; }
 
-   // TODO These properties look like unit test helpers, consider moving them somewhere else.   
    public ImmutableHashSet<Sheep> SheepEntities => CurrentState.SheepEntities;
-   public ImmutableHashSet<Sheep> PreviousSheepEntities => PreviousState.SheepEntities;
    public ImmutableHashSet<Point> GrassPositions => CurrentState.GrassPositions;
-   public bool SheepPositionChanged => !SheepEntities.Select(sheep => sheep.Position).ToHashSet()
-      .SetEquals(PreviousSheepEntities.Select(sheep => sheep.Position));
 
    public bool StateChanged(GameLogic other)
    {
@@ -42,15 +36,13 @@ public class GameLogic
       this.worldWidth = worldWidth;
       this.worldHeight = worldHeight;
       CurrentState = new EntityManager(ImmutableHashSet<Sheep>.Empty, ImmutableHashSet<Point>.Empty);
-      PreviousState = new EntityManager(ImmutableHashSet<Sheep>.Empty, ImmutableHashSet<Point>.Empty);
    }
 
-   private GameLogic(int worldWidth, int worldHeight, EntityManager currentState, EntityManager previousState)
+   private GameLogic(int worldWidth, int worldHeight, EntityManager currentState)
    {
       this.worldWidth = worldWidth;
       this.worldHeight = worldHeight;
       CurrentState = currentState;
-      PreviousState = previousState;
    }
 
    public GameLogic MoveSheep(Direction direction)
@@ -72,16 +64,16 @@ public class GameLogic
                Math.Clamp(sheep.Position.Y + delta.Y, 1, worldHeight - 2))
          })
          .ToImmutableHashSet();
-      return new GameLogic(worldWidth, worldHeight, new EntityManager(newSheepEntities, CurrentState.GrassPositions), CurrentState);
+      return new GameLogic(worldWidth, worldHeight, new EntityManager(newSheepEntities, CurrentState.GrassPositions));
    }
 
    public GameLogic SpawnGrass(Point grassPosition)
    {
-      return new GameLogic(worldWidth, worldHeight, new EntityManager(CurrentState.SheepEntities, CurrentState.GrassPositions.Add(grassPosition)), CurrentState);
+      return new GameLogic(worldWidth, worldHeight, new EntityManager(CurrentState.SheepEntities, CurrentState.GrassPositions.Add(grassPosition)));
    }
 
    public GameLogic SpawnSheep(Point point, int health = 100)
    {
-      return new GameLogic(worldWidth, worldHeight, new EntityManager(CurrentState.SheepEntities.Add(new Sheep(health, point)), CurrentState.GrassPositions), CurrentState);
+      return new GameLogic(worldWidth, worldHeight, new EntityManager(CurrentState.SheepEntities.Add(new Sheep(health, point)), CurrentState.GrassPositions));
    }
 }
