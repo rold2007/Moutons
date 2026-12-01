@@ -10,6 +10,16 @@
             "args": [],
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal"
+        },
+        {
+            "name": "C#: Moutons (External Terminal)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "Moutons: build",
+            "program": "${workspaceFolder}/src/bin/Debug/net10.0/Moutons.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "console": "externalTerminal"
         }
     ]
 }
