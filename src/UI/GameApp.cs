@@ -132,7 +132,7 @@ public class GameApp
             _ => gameLogic
          };
 
-         if (gameLogic.StateChanged)
+         if (gameLogic.StateChanged(lastDisplayedGameLogic))
          {
             renderGame = true;
          }

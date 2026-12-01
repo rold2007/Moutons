@@ -81,18 +81,35 @@ namespace Tests.Core
         }
 
         [Fact]
-        public void StateChanged_MirrorsSheepPositionChanged()
+        public void StateChanged_WhenComparedWithSameState_ReturnsFalse()
         {
             // Arrange
             var initial = new Point(3, 3);
-            var sut = new GameLogic(7, 7).SpawnSheep(initial);
+            var first = new GameLogic(7, 7).SpawnSheep(initial).SpawnGrass(new Point(4, 4));
+            var second = new GameLogic(7, 7).SpawnSheep(initial).SpawnGrass(new Point(4, 4));
 
-            // Act
-            var moved = sut.MoveSheep(Direction.Left);
+            Assert.False(first.StateChanged(second));
+        }
 
-            // Assert
-            // StateChanged should reflect the same boolean as SheepPositionChanged
-            Assert.Equal(moved.SheepPositionChanged, moved.StateChanged);
+        [Fact]
+        public void StateChanged_WhenSheepPositionDiffers_ReturnsTrue()
+        {
+            // Arrange
+            var initial = new Point(3, 3);
+            var previous = new GameLogic(7, 7).SpawnSheep(initial);
+            var current = previous.MoveSheep(Direction.Left);
+
+            Assert.True(current.StateChanged(previous));
+        }
+
+        [Fact]
+        public void StateChanged_WhenGrassPositionsDiffer_ReturnsTrue()
+        {
+            // Arrange
+            var previous = new GameLogic(7, 7);
+            var current = previous.SpawnGrass(new Point(4, 4));
+
+            Assert.True(current.StateChanged(previous));
         }
 
         [Fact]
@@ -109,7 +126,7 @@ namespace Tests.Core
             Assert.Contains(new Sheep(100, initial), sut.SheepEntities);
             Assert.Empty(sut.PreviousSheepEntities);
             Assert.True(sut.SheepPositionChanged);
-            Assert.True(sut.StateChanged);
+            Assert.True(sut.StateChanged(empty));
         }
 
         [Fact]

@@ -26,7 +26,16 @@ public class GameLogic
    public ImmutableHashSet<Point> GrassPositions => CurrentState.GrassPositions;
    public bool SheepPositionChanged => !SheepEntities.Select(sheep => sheep.Position).ToHashSet()
       .SetEquals(PreviousSheepEntities.Select(sheep => sheep.Position));
-   public bool StateChanged => SheepPositionChanged;
+
+   public bool StateChanged(GameLogic other)
+   {
+      ArgumentNullException.ThrowIfNull(other);
+
+      bool sheepPositionsChanged = !SheepEntities.Select(sheep => sheep.Position).ToHashSet()
+         .SetEquals(other.SheepEntities.Select(sheep => sheep.Position));
+      bool grassPositionsChanged = !GrassPositions.SetEquals(other.GrassPositions);
+      return sheepPositionsChanged || grassPositionsChanged;
+   }
 
    public GameLogic(int worldWidth, int worldHeight)
    {
