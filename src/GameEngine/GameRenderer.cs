@@ -6,34 +6,17 @@ namespace GameEngine;
 
 public class GameRenderer
 {
-   public DisplayBuffer Buffer { get; private set; }
+   private static readonly Color FenceColor = Color.FromArgb(48, 48, 48);
+   private DisplayBuffer Buffer { get; set; }
 
    public GameRenderer(int width, int height)
    {
       Buffer = new DisplayBuffer(width, height);
 
       Buffer = Buffer.Clear(Color.Black);
-
-      Buffer = DrawBorders(Buffer, Color.FromArgb(48, 48, 48));
    }
 
-   public DisplayBuffer DrawBorders(DisplayBuffer targetBuffer, Color borderColor)
-   {
-      for (int x = 0; x < targetBuffer.Width; x++)
-      {
-         targetBuffer = targetBuffer.SetPixel(new System.Drawing.Point(x, 0), borderColor);
-         targetBuffer = targetBuffer.SetPixel(new System.Drawing.Point(x, targetBuffer.Height - 1), borderColor);
-      }
-
-      for (int y = 1; y < targetBuffer.Height; y++)
-      {
-         targetBuffer = targetBuffer.SetPixel(new System.Drawing.Point(0, y), borderColor);
-         targetBuffer = targetBuffer.SetPixel(new System.Drawing.Point(targetBuffer.Width - 1, y), borderColor);
-      }
-
-      return targetBuffer;
-   }
-
+   // TODO Need to simplify this logic, it is becoming a mess.
    public ImmutableDictionary<System.Drawing.Point, Color> Render(GameLogic previousGameLogic, GameLogic currentGameLogic)
    {
       ImmutableHashSet<Point> currentSheepPositions = currentGameLogic.SheepEntities
@@ -44,16 +27,23 @@ public class GameRenderer
          .ToImmutableHashSet();
       ImmutableHashSet<Point> newSheepPositions = currentSheepPositions.Except(previousSheepPositions);
       ImmutableHashSet<Point> newGrassPositions = currentGameLogic.GrassPositions.Except(previousGameLogic.GrassPositions);
+      ImmutableHashSet<Point> currentFencePositions = currentGameLogic.FencePositions;
+      ImmutableHashSet<Point> newFencePositions = currentFencePositions.Except(previousGameLogic.FencePositions);
+      ImmutableHashSet<Point> oldFencePositions = previousGameLogic.FencePositions.Except(currentFencePositions);
 
       newGrassPositions = newGrassPositions.Except(currentSheepPositions);
 
-      if (!newSheepPositions.IsEmpty || !newGrassPositions.IsEmpty)
+      if (!newSheepPositions.IsEmpty || !newGrassPositions.IsEmpty || !newFencePositions.IsEmpty || !oldFencePositions.IsEmpty)
       {
          ImmutableHashSet<Point> oldSheepPositions = previousSheepPositions.Except(currentSheepPositions);
 
          foreach (Point oldSheepPosition in oldSheepPositions)
          {
-            if (currentGameLogic.GrassPositions.Contains(oldSheepPosition))
+            if (currentFencePositions.Contains(oldSheepPosition))
+            {
+               Buffer = Buffer.SetPixel(oldSheepPosition, FenceColor);
+            }
+            else if (currentGameLogic.GrassPositions.Contains(oldSheepPosition))
             {
                Buffer = Buffer.SetPixel(oldSheepPosition, Color.Green);
             }
@@ -63,9 +53,22 @@ public class GameRenderer
             }
          }
 
+         foreach (Point oldFencePosition in oldFencePositions)
+         {
+            Color color = currentSheepPositions.Contains(oldFencePosition)
+               ? Color.White
+               : currentGameLogic.GrassPositions.Contains(oldFencePosition) ? Color.Green : Color.Black;
+            Buffer = Buffer.SetPixel(oldFencePosition, color);
+         }
+
          foreach (Point newGrassPosition in newGrassPositions)
          {
-            Buffer = Buffer.SetPixel(newGrassPosition, Color.Green);
+            Buffer = Buffer.SetPixel(newGrassPosition, currentFencePositions.Contains(newGrassPosition) ? FenceColor : Color.Green);
+         }
+
+         foreach (Point newFencePosition in newFencePositions)
+         {
+            Buffer = Buffer.SetPixel(newFencePosition, currentSheepPositions.Contains(newFencePosition) ? Color.White : FenceColor);
          }
 
          foreach (Point newSheepPosition in newSheepPositions)

@@ -15,7 +15,7 @@ public class GameApp
    private GameLogic gameLogic;
    private GameLogic lastDisplayedGameLogic;
    private GameRenderer renderer;
-   private Dictionary<Point, DrawingColor> pixels;
+   private Dictionary<Point, DrawingColor> pixels = new Dictionary<Point, DrawingColor>();
    private Stopwatch timer;
    private int frameCount;
    private long startElapsedMilliseconds;
@@ -31,9 +31,6 @@ public class GameApp
       lastDisplayedGameLogic = gameLogic;
       renderer = new GameRenderer(canvasWidth, canvasHeight);
 
-      // TODO This is a temporary solution to initialize the pixels dictionary with the initial state of the game. Implement a better fix.
-      pixels = new Dictionary<Point, DrawingColor>(renderer.Buffer.Render());
-
       gameLogic = gameLogic.SpawnSheep(new Point(1, 1));
       gameLogic = gameLogic.SpawnGrass(new Point(10, 10));
       gameLogic = gameLogic.SpawnGrass(new Point(10, 11));
@@ -46,6 +43,18 @@ public class GameApp
       gameLogic = gameLogic.SpawnGrass(new Point(12, 12));
       gameLogic = gameLogic.SpawnGrass(new Point(13, 11));
 
+      for (int x = 0; x < canvasWidth; x++)
+      {
+         gameLogic = gameLogic.SpawnFence(new Point(x, 0));
+         gameLogic = gameLogic.SpawnFence(new Point(x, canvasHeight - 1));
+      }
+
+      for (int y = 1; y < canvasHeight - 1; y++)
+      {
+         gameLogic = gameLogic.SpawnFence(new Point(0, y));
+         gameLogic = gameLogic.SpawnFence(new Point(canvasWidth - 1, y));
+      }
+
       timer = Stopwatch.StartNew();
       frameCount = 0;
       startElapsedMilliseconds = 0;
@@ -56,7 +65,6 @@ public class GameApp
    public void Run(Layout layout, LiveDisplayContext ctx)
    {
       layout["Top"].Update(Align.Center(new Markup("[grey]Starting...[/]")));
-      layout["Bottom"].Update(new Markup(ConsoleUtils.BuildCanvasMarkup(canvasWidth, canvasHeight, pixels)));
 
       while (true)
       {

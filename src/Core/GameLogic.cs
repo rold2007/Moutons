@@ -16,10 +16,11 @@ public class GameLogic
    private readonly int worldWidth;
    private readonly int worldHeight;
 
-   private EntityManager CurrentState { get; }
+   private EntityManager entities { get; }
 
-   public ImmutableHashSet<Sheep> SheepEntities => CurrentState.SheepEntities;
-   public ImmutableHashSet<Point> GrassPositions => CurrentState.GrassPositions;
+   public ImmutableHashSet<Sheep> SheepEntities => entities.SheepEntities;
+   public ImmutableHashSet<Point> GrassPositions => entities.GrassPositions;
+   public ImmutableHashSet<Point> FencePositions => entities.FencePositions;
 
    public bool StateChanged(GameLogic other)
    {
@@ -28,21 +29,22 @@ public class GameLogic
       bool sheepPositionsChanged = !SheepEntities.Select(sheep => sheep.Position).ToHashSet()
          .SetEquals(other.SheepEntities.Select(sheep => sheep.Position));
       bool grassPositionsChanged = !GrassPositions.SetEquals(other.GrassPositions);
-      return sheepPositionsChanged || grassPositionsChanged;
+      bool fencePositionsChanged = !FencePositions.SetEquals(other.FencePositions);
+      return sheepPositionsChanged || grassPositionsChanged || fencePositionsChanged;
    }
 
    public GameLogic(int worldWidth, int worldHeight)
    {
       this.worldWidth = worldWidth;
       this.worldHeight = worldHeight;
-      CurrentState = new EntityManager(ImmutableHashSet<Sheep>.Empty, ImmutableHashSet<Point>.Empty);
+      entities = new EntityManager(ImmutableHashSet<Sheep>.Empty, ImmutableHashSet<Point>.Empty, ImmutableHashSet<Point>.Empty);
    }
 
    private GameLogic(int worldWidth, int worldHeight, EntityManager currentState)
    {
       this.worldWidth = worldWidth;
       this.worldHeight = worldHeight;
-      CurrentState = currentState;
+      entities = currentState;
    }
 
    public GameLogic MoveSheep(Direction direction)
@@ -56,7 +58,7 @@ public class GameLogic
          _ => throw new ArgumentOutOfRangeException(nameof(direction), direction, "Unsupported direction.")
       };
 
-      ImmutableHashSet<Sheep> newSheepEntities = CurrentState.SheepEntities
+      ImmutableHashSet<Sheep> newSheepEntities = entities.SheepEntities
          .Select(sheep => sheep with
          {
             Position = new Point(
@@ -64,16 +66,21 @@ public class GameLogic
                Math.Clamp(sheep.Position.Y + delta.Y, 1, worldHeight - 2))
          })
          .ToImmutableHashSet();
-      return new GameLogic(worldWidth, worldHeight, new EntityManager(newSheepEntities, CurrentState.GrassPositions));
+      return new GameLogic(worldWidth, worldHeight, new EntityManager(newSheepEntities, entities.GrassPositions, entities.FencePositions));
    }
 
    public GameLogic SpawnGrass(Point grassPosition)
    {
-      return new GameLogic(worldWidth, worldHeight, new EntityManager(CurrentState.SheepEntities, CurrentState.GrassPositions.Add(grassPosition)));
+      return new GameLogic(worldWidth, worldHeight, new EntityManager(entities.SheepEntities, entities.GrassPositions.Add(grassPosition), entities.FencePositions));
    }
 
    public GameLogic SpawnSheep(Point point, int health = 100)
    {
-      return new GameLogic(worldWidth, worldHeight, new EntityManager(CurrentState.SheepEntities.Add(new Sheep(health, point)), CurrentState.GrassPositions));
+      return new GameLogic(worldWidth, worldHeight, new EntityManager(entities.SheepEntities.Add(new Sheep(health, point)), entities.GrassPositions, entities.FencePositions));
+   }
+
+   public GameLogic SpawnFence(Point point)
+   {
+      return new GameLogic(worldWidth, worldHeight, new EntityManager(entities.SheepEntities, entities.GrassPositions, entities.FencePositions.Add(point)));
    }
 }

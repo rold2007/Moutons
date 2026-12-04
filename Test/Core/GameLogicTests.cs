@@ -95,6 +95,20 @@ namespace Tests.Core
         }
 
         [Fact]
+        public void SpawnFence_AddsFenceAndPreservesItWhenSheepMoves()
+        {
+            var fence = new Point(0, 0);
+            var empty = new GameLogic(12, 12);
+            var fenced = empty.SpawnFence(fence);
+            var sut = fenced.SpawnSheep(new Point(6, 6));
+
+            var moved = sut.MoveSheep(Direction.Right);
+
+            Assert.True(fenced.StateChanged(empty));
+            Assert.Contains(fence, moved.FencePositions);
+        }
+
+        [Fact]
         public void MoveSheep_Left_AtLeftEdge_ClampsToMinimum()
         {
             // Arrange

@@ -7,11 +7,12 @@ public class EntityManager
 {
     public ImmutableHashSet<Sheep> SheepEntities { get; }
     public ImmutableHashSet<Point> GrassPositions { get; }
-    // TODO Add fences that cannot be crossed by sheeps.
+    public ImmutableHashSet<Point> FencePositions { get; }
 
-    public EntityManager(ImmutableHashSet<Sheep> sheepEntities, ImmutableHashSet<Point> grassPositions)
+    public EntityManager(ImmutableHashSet<Sheep> sheepEntities, ImmutableHashSet<Point> grassPositions, ImmutableHashSet<Point> fencePositions)
     {
         SheepEntities = sheepEntities;
         GrassPositions = grassPositions;
+        FencePositions = fencePositions;
     }
 }
