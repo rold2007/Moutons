@@ -78,6 +78,19 @@ public class GameRendererTests
     }
 
     [Fact]
+    public void Render_DoesNotRedrawFenceAddedUnderSheep()
+    {
+        GameRenderer renderer = new GameRenderer(20, 20);
+        Point position = new Point(5, 5);
+        GameLogic previous = new GameLogic(20, 20).SpawnSheep(position);
+        GameLogic current = previous.SpawnFence(position);
+
+        ImmutableDictionary<Point, Color> rendered = renderer.Render(previous, current);
+
+        Assert.Empty(rendered);
+    }
+
+    [Fact]
     public void Render_ClearsPreviousSheepPositionToGrass()
     {
         GameRenderer renderer = new GameRenderer(20, 20);

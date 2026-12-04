@@ -16,73 +16,56 @@ public class GameRenderer
       Buffer = Buffer.Clear(Color.Black);
    }
 
-   // TODO Need to simplify this logic, it is becoming a mess.
-   public ImmutableDictionary<System.Drawing.Point, Color> Render(GameLogic previousGameLogic, GameLogic currentGameLogic)
+   public ImmutableDictionary<Point, Color> Render(GameLogic previousGameLogic, GameLogic currentGameLogic)
    {
-      ImmutableHashSet<Point> currentSheepPositions = currentGameLogic.SheepEntities
-         .Select(sheep => sheep.Position)
-         .ToImmutableHashSet();
       ImmutableHashSet<Point> previousSheepPositions = previousGameLogic.SheepEntities
          .Select(sheep => sheep.Position)
          .ToImmutableHashSet();
-      ImmutableHashSet<Point> newSheepPositions = currentSheepPositions.Except(previousSheepPositions);
-      ImmutableHashSet<Point> newGrassPositions = currentGameLogic.GrassPositions.Except(previousGameLogic.GrassPositions);
-      ImmutableHashSet<Point> currentFencePositions = currentGameLogic.FencePositions;
-      ImmutableHashSet<Point> newFencePositions = currentFencePositions.Except(previousGameLogic.FencePositions);
-      ImmutableHashSet<Point> oldFencePositions = previousGameLogic.FencePositions.Except(currentFencePositions);
+      ImmutableHashSet<Point> currentSheepPositions = currentGameLogic.SheepEntities
+         .Select(sheep => sheep.Position)
+         .ToImmutableHashSet();
+      ImmutableHashSet<Point> changedPositions = previousSheepPositions.SymmetricExcept(currentSheepPositions)
+         .Union(previousGameLogic.GrassPositions.SymmetricExcept(currentGameLogic.GrassPositions))
+         .Union(previousGameLogic.FencePositions.SymmetricExcept(currentGameLogic.FencePositions));
 
-      newGrassPositions = newGrassPositions.Except(currentSheepPositions);
-
-      if (!newSheepPositions.IsEmpty || !newGrassPositions.IsEmpty || !newFencePositions.IsEmpty || !oldFencePositions.IsEmpty)
+      bool pixelsChanged = false;
+      foreach (Point position in changedPositions)
       {
-         ImmutableHashSet<Point> oldSheepPositions = previousSheepPositions.Except(currentSheepPositions);
+         Color previousColor = GetPixelColor(position, previousGameLogic, previousSheepPositions);
+         Color currentColor = GetPixelColor(position, currentGameLogic, currentSheepPositions);
 
-         foreach (Point oldSheepPosition in oldSheepPositions)
+         if (previousColor != currentColor)
          {
-            if (currentFencePositions.Contains(oldSheepPosition))
-            {
-               Buffer = Buffer.SetPixel(oldSheepPosition, FenceColor);
-            }
-            else if (currentGameLogic.GrassPositions.Contains(oldSheepPosition))
-            {
-               Buffer = Buffer.SetPixel(oldSheepPosition, Color.Green);
-            }
-            else
-            {
-               Buffer = Buffer.SetPixel(oldSheepPosition, Color.Black);
-            }
+            Buffer = Buffer.SetPixel(position, currentColor);
+            pixelsChanged = true;
          }
-
-         foreach (Point oldFencePosition in oldFencePositions)
-         {
-            Color color = currentSheepPositions.Contains(oldFencePosition)
-               ? Color.White
-               : currentGameLogic.GrassPositions.Contains(oldFencePosition) ? Color.Green : Color.Black;
-            Buffer = Buffer.SetPixel(oldFencePosition, color);
-         }
-
-         foreach (Point newGrassPosition in newGrassPositions)
-         {
-            Buffer = Buffer.SetPixel(newGrassPosition, currentFencePositions.Contains(newGrassPosition) ? FenceColor : Color.Green);
-         }
-
-         foreach (Point newFencePosition in newFencePositions)
-         {
-            Buffer = Buffer.SetPixel(newFencePosition, currentSheepPositions.Contains(newFencePosition) ? Color.White : FenceColor);
-         }
-
-         foreach (Point newSheepPosition in newSheepPositions)
-         {
-            Buffer = Buffer.SetPixel(newSheepPosition, Color.White);
-         }
-
-         ImmutableDictionary<System.Drawing.Point, Color> changedPixels = Buffer.Render();
-
-         Buffer = Buffer.Reset();
-
-         return changedPixels;
       }
 
-      return [];
+      if (!pixelsChanged)
+      {
+         return [];
+      }
+
+      ImmutableDictionary<Point, Color> changedPixels = Buffer.Render();
+      Buffer = Buffer.Reset();
+      return changedPixels;
+   }
+
+   private static Color GetPixelColor(
+      Point position,
+      GameLogic gameLogic,
+      ImmutableHashSet<Point> sheepPositions)
+   {
+      if (sheepPositions.Contains(position))
+      {
+         return Color.White;
+      }
+
+      if (gameLogic.FencePositions.Contains(position))
+      {
+         return FenceColor;
+      }
+
+      return gameLogic.GrassPositions.Contains(position) ? Color.Green : Color.Black;
    }
 }
